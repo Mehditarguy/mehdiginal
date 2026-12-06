@@ -2,6 +2,8 @@
 //  Everything on the site comes from this file.
 //
 //  PROJECTS
+//    id       : also the link to the project → mehditarguy.github.io/mehdiginal/#samsung
+//               pick projects for one link     → mehditarguy.github.io/mehdiginal/?work=samsung,energy-plus
 //    featured : true  → shows as one of the big parallelograms (keep it to 3)
 //    roles    : what you did, shown on the card, e.g. ["Directed", "VFX"]
 //    cover    : "assets/covers/texto.jpg"  (landscape ~1600×1000 works best;
@@ -104,7 +106,7 @@ window.PROJECTS = [
     video: { type: "file", src: "assets/videos/inventhelp.mp4", ratio: "16/9", label: "Promo · 16:9" }
   },
   {
-    id: "ain-atlass-mge",
+    id: "ain-atlas-mge",
     title: "Ain Atlass × MGE",
     roles: ["Directed", "VFX"], // shown on the card
     client: "Ain Atlass × MGE",
@@ -167,7 +169,7 @@ window.PROJECTS = [
     }
   },
   {
-    id: "chadidi-energy",
+    id: "energy-plus",
     title: "Energy Plus × Chadidi",
     roles: ["Directed", "Lead editor", "VFX"], // shown on the card
     client: "Energy Plus",
@@ -196,7 +198,7 @@ window.PROJECTS = [
     video: { type: "file", src: "assets/videos/amplify.mp4", ratio: "9/16", label: "Teaser · 9:16" }
   },
   {
-    id: "billboards",
+    id: "grab-and-go",
     title: "Grab & Go",
     roles: ["Motion graphics"], // shown on the card
     client: "Nurture",
@@ -225,6 +227,6 @@ window.CLIENTS = [
     info: "US invention services · 4-minute brand promo" },
   { name: "Swisslake", logo: "assets/logos/swisslake.png",
     info: "YourStay apartments · guest arrival guides" },
-  { name: "Aïn Atlas", logo: "assets/logos/ain-atlas.png", project: "ain-atlass-mge",
+  { name: "Aïn Atlas", logo: "assets/logos/ain-atlas.png", project: "ain-atlas-mge",
     info: "Moroccan mineral water · MGE event reel, 150K+ views" }
 ];

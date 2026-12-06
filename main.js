@@ -41,7 +41,11 @@
   /* ───────── Strip ───────── */
   const strip = $("#strip");
   const status = $("#status");
-  const featured = PROJECTS.filter(p => p.featured).slice(0, 3);
+  // ?work=id,id,… → a hand-picked set (e.g. for a job application) replaces the featured row
+  const picked = (new URLSearchParams(location.search).get("work") || "")
+    .split(",").map(s => s.trim()).filter(Boolean)
+    .map(id => PROJECTS.find(p => p.id === id)).filter(Boolean);
+  const featured = picked.length ? picked : PROJECTS.filter(p => p.featured).slice(0, 3);
 
   const cover = p => {
     if (p.cover) return `<div class="card-cover" style="--c:${esc(p.color || "#222")}"><img src="${esc(p.cover)}" alt="" loading="lazy" decoding="async"${p.coverPos ? ` style="object-position:${esc(p.coverPos)}"` : ""}></div>`;
@@ -89,7 +93,9 @@
     renderStrip(list, value);
     qClear.hidden = !value;
     tagsEl.querySelectorAll(".tag").forEach(b => b.setAttribute("aria-pressed", String(norm(b.dataset.tag) === norm(value))));
-    if (!list) status.innerHTML = `<b>Selected work</b> · ${featured.length} of ${PROJECTS.length}`;
+    if (!list) status.innerHTML = picked.length
+      ? `<b>Picked for you</b> · ${featured.length} project${featured.length > 1 ? "s" : ""} · <a href="${esc(location.pathname)}">See all work</a>`
+      : `<b>Selected work</b> · ${featured.length} of ${PROJECTS.length}`;
     else status.innerHTML = list.length
       ? `<b>${list.length} result${list.length > 1 ? "s" : ""}</b> for “${esc(value)}” · <button type="button" data-reset>Show selected work</button>`
       : `<b>0 results</b> · <button type="button" data-reset>Show selected work</button>`;
@@ -306,7 +312,21 @@
   const media = $("#viewerMedia");
   wireClose(viewer);
   // the close event fires async: skip the cleanup if another project was opened in the meantime
-  viewer.addEventListener("close", () => { if (!viewer.open) media.innerHTML = ""; });
+  viewer.addEventListener("close", () => {
+    if (viewer.open) return;
+    media.innerHTML = "";
+    history.replaceState(null, "", location.pathname + location.search); // drop #project from the address
+  });
+  // every project has its own link: …/#samsung opens it directly
+  const projectLink = id => `${location.origin}${location.pathname}#${id}`;
+  const fromHash = () => { const id = decodeURIComponent(location.hash.slice(1)); if (PROJECTS.some(p => p.id === id)) openViewer(id); };
+  addEventListener("hashchange", fromHash);
+  $("#copyLink").addEventListener("click", async e => {
+    const btn = e.currentTarget, url = projectLink(current.id);
+    try { await navigator.clipboard.writeText(url); btn.dataset.state = "done"; }
+    catch { prompt("Copy this link:", url); }
+    setTimeout(() => { delete btn.dataset.state; }, 1600);
+  });
 
   const outroHTML = o => {
     const stats = (o?.stats || []).filter(s => s.value);
@@ -378,7 +398,8 @@
     $("#viewerRole").textContent = p.role || roleLine(p);
     $("#viewerTags").innerHTML = (p.tags || []).map(t => `<li><button class="tag" type="button" data-tag="${esc(t)}">${esc(t)}</button></li>`).join("");
     $("#viewerLinks").innerHTML = (p.links || []).map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>`).join("");
-    show(viewer);
+    history.replaceState(null, "", `${location.pathname}${location.search}#${p.id}`);
+    if (!viewer.open) show(viewer);
   }
   $("#viewerClips").addEventListener("click", e => {
     const b = e.target.closest("[data-clip]");
@@ -396,6 +417,7 @@
 
   /* ───────── Go ───────── */
   update();
+  fromHash();
   if (!reduce) {
     document.documentElement.classList.add("intro");
     setTimeout(() => document.documentElement.classList.remove("intro"), 1200);

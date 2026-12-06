@@ -431,6 +431,17 @@ dialog[open] { animation: sheet .45s var(--ease); }
 .outro-stats span, .outro-text { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--mute); }
 .outro-text { margin: 0; }
 .outro-text a { color: var(--paper); border-bottom: 1px solid var(--paper); padding-bottom: 2px; display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
+.copy-link {
+  margin-top: 22px; display: inline-grid;
+  font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--mute);
+  border-bottom: 1px solid var(--line); padding-bottom: 3px; transition: color .2s, border-color .2s;
+}
+.copy-link > span { grid-area: 1 / 1; transition: opacity .15s, transform .25s cubic-bezier(0, .85, .1, 1); }
+.copy-link .cl-done { opacity: 0; transform: translateY(6px); color: var(--paper); }
+.copy-link:hover { color: var(--paper); border-color: var(--paper); }
+.copy-link[data-state="done"] .cl-idle { opacity: 0; transform: translateY(-6px); }
+.copy-link[data-state="done"] .cl-done { opacity: 1; transform: none; }
+.work-status a { color: var(--paper); text-decoration: underline; text-underline-offset: 3px; }
 .viewer-links { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 10px; }
 .viewer-links:empty { display: none; }
 .viewer-links a {
